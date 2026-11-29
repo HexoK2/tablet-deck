@@ -1,0 +1,15 @@
+node_modules/
+relais/node_modules/
+
+# Réglages et fichiers personnels : ne jamais publier
+config.json
+config.local.json
+alertes/
+skills/
+_to_delete/
+
+# Fichiers produits par le Deck
+sketches/
+photos/
+captures/
+*.log

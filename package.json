@@ -1,0 +1,17 @@
+{
+  "name": "tablet-deck",
+  "version": "1.0.0",
+  "description": "Compagnon tactile pour tablette : Stream Deck pour Claude Code et Cowork, tableau blanc partagé, suivi en direct.",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  }
+}

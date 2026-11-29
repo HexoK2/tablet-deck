@@ -1,0 +1,244 @@
+{
+  "_aide": [
+    "Copie de travail : config.json est créé à partir de config.exemple.json au premier lancement. Modifie config.json, pas l'exemple.",
+    "Modifie ce fichier puis recharge la page sur la tablette. Pas besoin de relancer le serveur, sauf si tu changes le port.",
+    "projects : tes projets. Celui que tu touches sur la tablette devient le projet actif : les commandes s'executent dans son dossier.",
+    "projects[].tasks : les taches du projet. Toucher une tache colle son texte ('text') dans la fenetre active du PC (Claude Code). Tu relis, puis tu appuies sur Valider pour l'envoyer. 'desc' = la phrase d'explication affichee sur la touche.",
+    "projects[].run : commande lancee par le bouton Lancer.",
+    "projectActions : les outils du projet actif ({run} = la commande 'run' du projet).",
+    "buttons : les touches de controle. Types : keystroke (champ 'keys' : ENTER, ESC, CTRL+C, SHIFT+TAB...), clipboard (champ 'text', \"paste\": true pour coller aussi), command (champ 'command', \"newWindow\": true pour une nouvelle fenetre).",
+    "Apparence : icon = gros texte en haut de la touche, desc = phrase d'explication, color = couleur de la LED, \"accent\": true = touche coloree, \"wide\": true = double largeur.",
+    "\"tests\" dans un projet : commandes lancées depuis l'onglet Suivi, sortie affichée en direct. {captures} est remplacé par un dossier dont les images s'affichent sur la tablette.",
+    "projects[].cowork : idees a brainstormer dans l'appli Claude (Cowork). Le texte est colle dans l'appli Claude, que Tablet Deck met au premier plan. Tu completes, puis tu appuies sur Valider.",
+    "buttons[].modes : [\"code\"], [\"cowork\"] ou les deux. La touche ne s'affiche que dans ce mode. En mode cowork, l'appli Claude passe au premier plan avant l'envoi. \"enter\": true appuie sur Entree apres le collage.",
+    "\"group\" sur une tache : les taches qui se suivent avec le meme groupe sont reunies sous un titre, separees des autres par un trait.",
+    "modele : les tâches et idées Cowork données à un projet ajouté sur un autre PC (config.local.json). {projet} est remplacé par le nom du projet actif, dans les tâches comme dans les touches.",
+    "relais : adresse du serveur relais des rooms (wss://…), pour le tableau commun et le partage de fenêtre. Voir le README pour en héberger un gratuitement."
+  ],
+  "port": 4545,
+  "testPort": 3000,
+  "relais": "",
+  "projects": [],
+  "modele": {
+    "tasks": [
+      {
+        "label": "Prochaine étape",
+        "desc": "Claude lit le projet, propose l'étape prioritaire et attend ton accord avant de coder.",
+        "text": "Lis les fichiers de suivi du projet {projet} (README, ROADMAP ou notes, s'ils existent) et regarde son code. Propose-moi la prochaine étape à faire : explique simplement pourquoi celle-là, quels fichiers tu vas toucher et comment je pourrai tester. N'écris aucun code tant que je n'ai pas dit oui."
+      },
+      {
+        "label": "Faire le point",
+        "desc": "Claude résume ce qui marche, ce qui est à moitié fait et les risques.",
+        "text": "Fais le point sur le projet {projet} : ce qui marche, ce qui est à moitié fait, ce qui est risqué. En liste, court."
+      },
+      {
+        "label": "Lancer les tests",
+        "desc": "Claude lance les tests du projet, ou propose comment en ajouter s'il n'y en a pas.",
+        "text": "Lance les tests du projet {projet} s'il y en a et résume les échecs. S'il n'y en a pas, propose 3 tests simples à ajouter, sans les écrire avant mon accord."
+      },
+      {
+        "label": "Clore la session",
+        "desc": "Claude résume la session, met les notes à jour et prépare le commit.",
+        "text": "On s'arrête là pour aujourd'hui. Résume en 5 lignes maximum ce qu'on a fait dans cette session et ce qui reste à tester. Mets à jour les notes de suivi du projet s'il y en a, puis committe avec un message en français. Ne pousse pas."
+      }
+    ],
+    "cowork": [
+      {
+        "group": "Partenaire critique",
+        "label": "Nouvelle piste",
+        "desc": "Claude critique ta piste et ne la valide que si elle est complète et cohérente.",
+        "text": "Sois un partenaire de brainstorming exigeant pour {projet} : critique franchement, pose les questions qui manquent, et ne valide une piste que si elle est complète (but servi, public visé, version minimale, coût) et cohérente avec le projet. La piste : "
+      },
+      {
+        "group": "Partenaire critique",
+        "label": "Ton verdict",
+        "desc": "Claude refait le point sur la piste et dit si elle est validée.",
+        "text": "Fais le point sur la piste telle qu'elle est maintenant : chaque point, couvert ou non, puis ton verdict. Ne la valide que si elle est vraiment prête."
+      },
+      {
+        "group": "Partenaire critique",
+        "label": "Propose des pistes",
+        "desc": "Claude suggère jusqu'à 3 pistes à retravailler ensemble.",
+        "text": "Sois un partenaire de brainstorming exigeant pour {projet}. Propose-moi jusqu'à 3 pistes appuyées sur les buts du projet. Pour chacune : le but servi et la version minimale. Ce qui m'intéresse en ce moment : "
+      },
+      {
+        "group": "Testeur simulé",
+        "label": "Test simulé",
+        "desc": "Trois utilisateurs imaginaires passent un écran ou un parcours.",
+        "text": "Simule 3 testeurs qui correspondent au public de {projet} (demande-moi qui il est si tu ne sais pas) : chacun raconte son passage, où il bloque et s'il continue. Rappelle que c'est une simulation. Fais tester ce parcours ou cet écran : "
+      },
+      {
+        "group": "Ergonome expert",
+        "label": "Palettes et effets",
+        "desc": "2 ou 3 palettes avec un effet de fond, montrées sur un vrai écran.",
+        "text": "Utilise le skill ergonome-expert. Propose-moi 2 ou 3 palettes pour {projet} avec un effet de fond, dans une page d'aperçu. L'ambiance que je cherche : "
+      },
+      {
+        "group": "Ergonome expert",
+        "label": "Animer un élément",
+        "desc": "Une animation utile et fluide pour un bouton, une validation ou une transition.",
+        "text": "Utilise le skill ergonome-expert. Propose une animation pour cet élément de {projet}, avec le code et la version sans mouvement : "
+      }
+    ]
+  },
+  "projectActions": [
+    {
+      "label": "Claude Code",
+      "desc": "Ouvre un terminal dans le projet et lance Claude Code.",
+      "color": "#c9a2e0",
+      "command": "claude",
+      "newWindow": true
+    },
+    {
+      "label": "VS Code",
+      "desc": "Ouvre le projet dans VS Code.",
+      "color": "#6fa8dc",
+      "command": "code ."
+    },
+    {
+      "label": "Dossier",
+      "desc": "Ouvre le dossier dans l'explorateur.",
+      "color": "#ece6da",
+      "command": "Invoke-Item ."
+    },
+    {
+      "label": "Lancer",
+      "desc": "Démarre le projet.",
+      "color": "#8dbb5e",
+      "command": "{run}",
+      "newWindow": true
+    }
+  ],
+  "buttons": [
+    {
+      "label": "Valider",
+      "sub": "Entrée",
+      "icon": "↵",
+      "color": "#8dbb5e",
+      "accent": true,
+      "wide": true,
+      "type": "keystroke",
+      "keys": "ENTER",
+      "desc": "Envoie ou accepte ce que Claude Code propose.",
+      "modes": [
+        "code",
+        "cowork"
+      ]
+    },
+    {
+      "label": "Passe à la suite",
+      "icon": "»",
+      "accent": true,
+      "color": "#6fa8dc",
+      "type": "clipboard",
+      "paste": true,
+      "enter": true,
+      "modes": [
+        "cowork"
+      ],
+      "desc": "Dit à Claude que ce point est réglé et qu'il peut avancer.",
+      "text": "C'est bon pour ce point. Passe à la suite."
+    },
+    {
+      "label": "Annuler",
+      "sub": "Ctrl+C",
+      "icon": "Ctrl C",
+      "color": "#e8735a",
+      "accent": true,
+      "type": "keystroke",
+      "keys": "CTRL+C",
+      "desc": "Interrompt Claude Code en plein travail.",
+      "modes": [
+        "code"
+      ]
+    },
+    {
+      "label": "Échap",
+      "sub": "Esc",
+      "icon": "Esc",
+      "color": "#ece6da",
+      "type": "keystroke",
+      "keys": "ESC",
+      "desc": "Ferme un menu ou efface la saisie en cours.",
+      "modes": [
+        "code"
+      ]
+    },
+    {
+      "label": "Changer de mode",
+      "sub": "Shift+Tab",
+      "icon": "⇧ Tab",
+      "color": "#ece6da",
+      "type": "keystroke",
+      "keys": "SHIFT+TAB",
+      "desc": "Passe d'un mode à l'autre : normal, modifs acceptées, plan.",
+      "modes": [
+        "code"
+      ]
+    },
+    {
+      "label": "Git status",
+      "sub": "git status",
+      "icon": "git",
+      "color": "#e8a04a",
+      "type": "command",
+      "command": "git status --short --branch",
+      "desc": "Liste les fichiers modifiés du projet actif.",
+      "modes": [
+        "code"
+      ]
+    },
+    {
+      "label": "Explique-moi",
+      "icon": "?",
+      "color": "#c9a2e0",
+      "type": "clipboard",
+      "text": "Explique-moi ce que tu viens de faire, étape par étape, comme à un débutant : quels fichiers tu as modifiés, pourquoi, et le concept de code important à retenir. Termine par une petite question pour vérifier que j'ai compris.",
+      "desc": "Colle une demande d'explication de ce que Claude vient de faire.",
+      "paste": true,
+      "modes": [
+        "code"
+      ]
+    },
+    {
+      "label": "Où on en est",
+      "icon": "≡",
+      "type": "clipboard",
+      "paste": true,
+      "modes": [
+        "cowork"
+      ],
+      "color": "#c9a2e0",
+      "desc": "Claude résume ce qui est décidé, ce qui reste ouvert et la prochaine question.",
+      "text": "Résume où on en est : ce qui est décidé, ce qui reste ouvert, et la prochaine question à trancher. Court, en liste."
+    },
+    {
+      "label": "Audit léger",
+      "icon": "◇",
+      "color": "#7fc8b0",
+      "wide": true,
+      "type": "clipboard",
+      "paste": true,
+      "modes": [
+        "cowork"
+      ],
+      "desc": "Teste toute l'appli : chaque écran, chaque bouton, aux 3 tailles. Économe mais fiable.",
+      "text": "Utilise le skill ergonome-expert et fais un audit léger de toute l'application {projet} : chaque écran, chaque bouton et les parcours principaux.",
+      "enter": true
+    },
+    {
+      "label": "Audit approfondi",
+      "icon": "◆",
+      "color": "#e8a04a",
+      "wide": true,
+      "type": "clipboard",
+      "paste": true,
+      "modes": [
+        "cowork"
+      ],
+      "desc": "La totale sur toute l'appli : tous les états, parcours joués par des sous-agents. Coûte beaucoup plus.",
+      "text": "Utilise le skill ergonome-expert et fais un audit approfondi de toute l'application {projet} avec des sous-agents : chaque écran, chaque état, chaque bouton et les parcours principaux.",
+      "enter": true
+    }
+  ]
+}

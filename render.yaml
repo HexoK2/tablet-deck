@@ -1,0 +1,9 @@
+# Déploiement en un clic sur Render (offre gratuite) : New > Blueprint > ce dépôt
+services:
+  - type: web
+    name: tablet-deck-relais
+    runtime: node
+    rootDir: relais
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start

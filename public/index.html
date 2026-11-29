@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#24221f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Tablet Deck</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='5' width='26' height='22' rx='5' fill='%2324221f'/><rect x='7' y='9' width='8' height='6' rx='2' fill='%23ece6da'/><rect x='17' y='9' width='8' height='6' rx='2' fill='%238dbb5e'/><rect x='7' y='17' width='18' height='6' rx='2' fill='%23ece6da'/></svg>">
+  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <nav class="tabs" role="tablist" aria-label="Zones">
+      <button class="tab active" data-tab="deck" role="tab">Deck</button>
+      <button class="tab" data-tab="suivi" role="tab">Suivi</button>
+      <button class="tab" data-tab="send" role="tab">Dicter</button>
+      <button class="tab" data-tab="screen" role="tab">Écran PC</button>
+      <button class="tab" data-tab="board" role="tab">Tableau</button>
+      <button class="tab" data-tab="test" role="tab">Test</button>
+    </nav>
+    <div class="top-actions">
+      <span class="status"><span id="conn" class="led-dot"></span><span id="connText">Connexion…</span></span>
+      <button id="awakeBtn" class="small-key awake" title="Empêche la tablette de se mettre en veille"><span class="led-dot"></span>Rester allumé</button>
+      <button id="fsBtn" class="small-key" title="Plein écran" aria-label="Plein écran">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Zone 1 : Deck -->
+    <section id="tab-deck" class="panel active">
+      <div class="deck-layout">
+        <aside class="block project-block">
+          <div id="projects" class="projects" role="radiogroup" aria-label="Projet actif"></div>
+          <div id="projectActions" class="project-actions"></div>
+        </aside>
+        <div class="deck-main">
+          <div class="plate">
+            <section class="task-zone">
+              <div class="task-head">
+                <h2 id="tasksTitle" class="zone-title"></h2>
+                <div class="mode-switch" role="radiogroup" aria-label="Où envoyer">
+                  <button data-mode="code" role="radio">Claude Code</button>
+                  <button data-mode="cowork" role="radio">Cowork</button>
+                </div>
+              </div>
+              <div id="tasks" class="tasks"></div>
+            </section>
+          </div>
+          <div id="grid" class="grid controls" aria-label="Contrôle de Claude Code"></div>
+          <div class="block screen">
+            <div class="screen-head">
+              <span>Journal</span>
+              <button id="clearLog" class="text-btn">Vider</button>
+            </div>
+            <pre id="log"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Suivi : ce que fait Claude, et les tests en direct -->
+    <section id="tab-suivi" class="panel">
+      <div class="suivi-layout">
+        <div class="block feed-block">
+          <div class="block-head">
+            <h2 class="zone-title">Ce que fait Claude</h2>
+            <button id="feedClear" class="text-btn">Vider</button>
+          </div>
+          <div id="feed" class="feed">
+            <p class="feed-empty">Rien pour l'instant. Chaque commande lancée par Claude et chaque fichier qu'il modifie s'afficheront ici, en direct. Touche une ligne pour voir le détail.<br><br>Si rien n'apparaît pendant que Claude travaille : double-clique une fois sur installer-alertes.bat (dossier TabletDeck), puis relance Claude Code.</p>
+          </div>
+        </div>
+        <div class="block run-block">
+          <div class="block-head">
+            <h2 class="zone-title" id="runTitle">Tests du projet</h2>
+            <span class="counts" id="runCounts"></span>
+          </div>
+          <div class="run-buttons" id="testButtons"></div>
+          <div class="run-view">
+            <div id="runOut" class="run-out"><p class="feed-empty" id="runEmpty">Lance un test : chaque ligne s'affiche dès que le PC l'écrit, et les captures d'écran apparaissent au fur et à mesure.</p></div>
+            <div id="captures" class="captures" hidden></div>
+          </div>
+          <div class="run-foot">
+            <button id="onlyFails" class="small-key"><span class="led-dot"></span>Seulement les erreurs</button>
+            <button id="testStop" class="small-key" disabled>Arrêter</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dicter : texte et photo envoyés à Claude Code -->
+    <section id="tab-send" class="panel">
+      <div class="send-layout">
+        <div class="block send-block">
+          <label for="dictee" class="zone-title">Ta demande pour Claude Code</label>
+          <textarea id="dictee" placeholder="Touche le micro de ton clavier et parle. Tu pourras corriger le texte avant de l'envoyer."></textarea>
+          <div class="send-actions">
+            <button id="sendEnter" class="small-key go">Envoyer à Claude Code</button>
+            <button id="sendPaste" class="small-key">Coller sans envoyer</button>
+            <button id="sendClear" class="small-key">Effacer</button>
+          </div>
+          <p class="side-note">Le texte part dans la fenêtre active du PC : garde Claude Code au premier plan. Ton brouillon reste sur la tablette tant que tu ne l'effaces pas.</p>
+        </div>
+        <div class="block photo-block">
+          <h2 class="zone-title">Photo pour Claude Code</h2>
+          <p class="side-note">Un croquis sur papier, un bug sur ton téléphone, une erreur sur un autre écran : la photo est enregistrée sur le PC et Claude la reçoit avec le texte de ta demande.</p>
+          <div class="photo-preview" id="photoPreview"><span>Aucune photo</span></div>
+          <div class="send-actions">
+            <label class="small-key">Prendre une photo<input type="file" accept="image/*" capture="environment" id="photoCam" hidden></label>
+            <label class="small-key">Galerie<input type="file" accept="image/*" id="photoPick" hidden></label>
+            <button id="photoSend" class="small-key go" disabled>Envoyer la photo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Écran du PC : voir où en est Claude Code et répondre de loin -->
+    <section id="tab-screen" class="panel">
+      <div class="block shot-block">
+        <div class="toolbar">
+          <div class="tool-group">
+            <button id="shotNow" class="small-key">Actualiser</button>
+            <button id="shotAuto" class="small-key"><span class="led-dot"></span>Auto</button>
+            <button id="shotZoom" class="small-key">Zoom</button>
+            <button id="shotAll" class="small-key">Tous les écrans</button>
+          </div>
+          <div class="tool-group end" aria-label="Répondre à Claude Code">
+            <button class="small-key rk" data-keys="1">1</button>
+            <button class="small-key rk" data-keys="2">2</button>
+            <button class="small-key rk" data-keys="3">3</button>
+            <button class="small-key rk" data-keys="ESC">Échap</button>
+            <button class="small-key rk go" data-keys="ENTER">Valider</button>
+          </div>
+        </div>
+        <div class="shot-wrap" id="shotWrap">
+          <img id="shot" alt="Écran du PC" hidden>
+          <p id="shotEmpty" class="shot-empty">Touche Actualiser pour voir l'écran du PC. Avec Auto, l'image se met à jour toutes les 3 secondes.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Zone 2 : Tableau blanc -->
+    <section id="tab-board" class="panel">
+      <div class="block board-block">
+        <div class="room-bar" id="roomBar">
+          <div class="room-off" id="roomOff">
+            <span class="room-label">Tableau perso</span>
+            <button class="small-key" id="roomCreate">Créer une room</button>
+            <button class="small-key" id="roomJoin">Rejoindre</button>
+          </div>
+          <div class="room-on" id="roomOn" hidden>
+            <span class="room-id"><i class="led-dot on"></i>Room <b id="roomCode"></b></span>
+            <button class="small-key" id="roomKey" hidden>Clé <b id="roomKeyText"></b></button>
+            <button class="small-key" id="roomPeople">Participants <b id="roomCount">1</b></button>
+            <button class="small-key" id="roomChatBtn">Discussion <b class="badge" id="roomUnread" hidden></b></button>
+            <button class="small-key" id="roomShare" hidden>Partager Claude</button>
+            <button class="small-key" id="roomWatch" hidden>Écran de l’host</button>
+            <button class="small-key" id="roomLeave">Quitter</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="tool-group" id="colors" aria-label="Couleur">
+            <button class="swatch active" data-color="#ece6da" style="--c:#ece6da" aria-label="Craie"></button>
+            <button class="swatch" data-color="#e8735a" style="--c:#e8735a" aria-label="Rouge"></button>
+            <button class="swatch" data-color="#e8c547" style="--c:#e8c547" aria-label="Jaune"></button>
+            <button class="swatch" data-color="#6fa8dc" style="--c:#6fa8dc" aria-label="Bleu"></button>
+            <button class="small-key" id="eraser">Gomme</button>
+          </div>
+          <div class="tool-group" id="sizes" aria-label="Épaisseur">
+            <button class="small-key size" data-size="2" aria-label="Fin"><i style="--s:4px"></i></button>
+            <button class="small-key size active" data-size="5" aria-label="Moyen"><i style="--s:9px"></i></button>
+            <button class="small-key size" data-size="12" aria-label="Épais"><i style="--s:16px"></i></button>
+          </div>
+          <div class="tool-group end">
+            <button class="small-key" id="undo">Annuler</button>
+            <button class="small-key" id="clearBoard">Effacer</button>
+            <button class="small-key go" id="saveBoard">Enregistrer et copier le chemin</button>
+          </div>
+        </div>
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="board"></canvas>
+          <div class="room-screen" id="roomScreen" hidden>
+            <div class="room-screen-bar"><span id="roomScreenTitle">Écran de l’host</span><button class="small-key" id="roomScreenClose">Retour au tableau</button></div>
+            <div class="room-screen-img"><img id="roomFrame" alt="Fenêtre partagée par l’host"><p class="room-wait" id="roomWait">En attente de la première image…</p></div>
+          </div>
+          <aside class="room-side" id="roomSide" hidden>
+            <div class="room-side-head">
+              <button class="small-key" data-side="people">Participants</button>
+              <button class="small-key" data-side="chat">Discussion</button>
+              <button class="small-key" id="roomSideClose" aria-label="Fermer">Fermer</button>
+            </div>
+            <div class="room-people" id="roomPeopleList"></div>
+            <div class="room-chat" id="roomChat">
+              <div class="room-msgs" id="roomMsgs"></div>
+              <form class="room-say" id="roomSay"><input id="roomSayText" maxlength="500" autocomplete="off" placeholder="Écrire aux autres"><button class="small-key go">Envoyer</button></form>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Zone 3 : Lanceur de test -->
+    <section id="tab-test" class="panel">
+      <div class="test-form block">
+        <h2>Ouvrir le projet en cours</h2>
+        <p class="lead">Affiche le serveur de dev de ton PC sur la tablette.</p>
+
+        <div class="fields">
+          <label class="field host">
+            <span>Adresse du PC</span>
+            <input id="testHost" type="text" inputmode="url" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field port">
+            <span>Port</span>
+            <input id="testPort" type="number" inputmode="numeric" min="1" max="65535">
+          </label>
+          <label class="field path">
+            <span>Chemin</span>
+            <input id="testPath" type="text" placeholder="/" autocomplete="off" spellcheck="false">
+          </label>
+        </div>
+
+        <div class="quick-ports" id="quickPorts" aria-label="Ports courants"></div>
+
+        <output class="url-preview" id="urlPreview"></output>
+
+        <div class="actions">
+          <button id="openFull" class="key-wide go">Ouvrir en plein écran</button>
+          <button id="openTab" class="key-wide">Ouvrir dans un onglet</button>
+        </div>
+
+        <p class="note">
+          Rien ne s'affiche ? Beaucoup de serveurs de dev n'écoutent que sur localhost.
+          Lance-les avec l'option réseau : <code>npm run dev -- --host</code> pour Vite,
+          <code>next dev -H 0.0.0.0</code> pour Next.js.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Room : créer / rejoindre / choisir la fenêtre à partager -->
+  <div class="room-dialog" id="roomDialog" hidden>
+    <form class="room-card" id="roomForm">
+      <h2 id="roomDialogTitle">Rejoindre une room</h2>
+      <label class="field"><span>Ton nom</span><input id="roomName" maxlength="24" autocomplete="off"></label>
+      <div class="room-join-fields" id="roomJoinFields">
+        <label class="field"><span>Code de la room</span><input id="roomCodeIn" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+        <label class="field"><span>Clé</span><input id="roomKeyIn" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+      </div>
+      <p class="note" id="roomDialogNote"></p>
+      <div class="actions">
+        <button type="button" class="key-wide" id="roomCancel">Annuler</button>
+        <button class="key-wide go" id="roomGo">Rejoindre</button>
+      </div>
+    </form>
+  </div>
+  <div class="room-dialog" id="shareDialog" hidden>
+    <div class="room-card">
+      <h2>Quelle fenêtre partager ?</h2>
+      <p class="note">Seule cette fenêtre est envoyée aux invités, environ une image par seconde. Ils regardent, ils ne peuvent rien faire sur ton PC.</p>
+      <div class="share-list" id="shareList"></div>
+      <div class="actions"><button type="button" class="key-wide" id="shareCancel">Annuler</button></div>
+    </div>
+  </div>
+
+  <!-- Visionneuse plein écran -->
+  <div id="viewer" class="viewer" hidden>
+    <iframe id="frame" title="Projet en test" allow="fullscreen; clipboard-read; clipboard-write"></iframe>
+    <div id="fab" class="fab">
+      <button id="backBtn" class="fab-main">Retour au Deck</button>
+      <button id="frameAuto" class="fab-small fab-auto" aria-label="Recharger quand Claude modifie un fichier"><span class="led-dot"></span>Auto</button>
+      <button id="frameReload" class="fab-small" aria-label="Recharger la page">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="outBox" class="out-box" hidden>
+    <div class="out-panel block">
+      <div class="block-head"><h2 id="outTitle" class="zone-title"></h2><button id="outClose" class="small-key">Fermer</button></div>
+      <pre id="outText"></pre>
+    </div>
+  </div>
+
+  <div id="lightbox" class="lightbox" hidden><img alt="Capture agrandie"></div>
+
+  <div id="alert" class="alert" role="alert" hidden>
+    <span class="alert-led"></span>
+    <div class="alert-text"><strong id="alertTitle"></strong><span id="alertWhere"></span></div>
+    <button id="alertScreen" class="small-key">Voir l'écran</button>
+    <button id="alertClose" class="small-key">OK</button>
+  </div>
+
+  <video id="awakeVideo" class="awake-video" src="allume.mp4" loop muted playsinline></video>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
